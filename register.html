@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Create Account</title>
+  <link rel="stylesheet" href="shared.css" />
+  <style>
+    .toggle-link {
+      color: var(--accent2);
+      cursor: pointer;
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .toggle-link:hover {
+      text-decoration: underline;
+    }
+
+    .input-icon-wrap {
+      position: relative;
+    }
+
+    .input-icon-wrap .form-control {
+      padding-right: 2.8rem !important;
+    }
+
+    .eye-toggle {
+      position: absolute;
+      right: .9rem;
+      top: 50%;
+      transform: translateY(-50%);
+      cursor: pointer;
+      color: var(--muted);
+      font-size: 1rem;
+      background: none;
+      border: none;
+      padding: 0;
+    }
+
+    .strength-label {
+      font-size: .72rem;
+      color: var(--muted);
+      margin-top: .35rem;
+    }
+
+    .req-list {
+      list-style: none;
+      margin-top: .5rem;
+    }
+
+    .req-list li {
+      font-size: .76rem;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: .4rem;
+      margin-bottom: .18rem;
+    }
+
+    .req-list li.met {
+      color: var(--success);
+    }
+
+    .req-list li::before {
+      content: '○';
+      font-size: .6rem;
+    }
+
+    .req-list li.met::before {
+      content: '●';
+    }
+  </style>
+</head>
+
+<body>
+  <div class="auth-wrap">
+    <div class="auth-bg"></div>
+
+    <span class="script-float" style="font-size:6rem;top:6%;left:4%;font-family:'Noto Sans Kannada'">ಕ</span>
+    <span class="script-float"
+      style="font-size:5rem;top:70%;left:2%;font-family:'Noto Sans Devanagari';animation-delay:-2s">ह</span>
+    <span class="script-float"
+      style="font-size:6.5rem;top:10%;right:4%;font-family:'Noto Sans Telugu';animation-delay:-4s">త</span>
+    <span class="script-float"
+      style="font-size:5.5rem;top:76%;right:6%;font-family:'Noto Sans Tamil';animation-delay:-1s">த</span>
+    <span class="script-float"
+      style="font-size:5rem;top:42%;right:1%;font-family:'Noto Sans Malayalam';animation-delay:-3s">മ</span>
+
+    <div class="auth-card" style="max-width:460px;">
+      <div class="mb-4">
+        <div class="brand-mark">SpeakEasy</div>
+
+      </div>
+
+      <div id="alertErr" class="alert-error"></div>
+      <div id="alertOk" class="alert-success"></div>
+
+      <div class="form-group">
+        <label class="form-label">Full Name</label>
+        <input id="fullname" class="form-control" placeholder="Your full name" autocomplete="name" />
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Username</label>
+        <input id="username" class="form-control" placeholder="Choose a username (no spaces)" autocomplete="username"
+          oninput="validateUsername(this.value)" />
+        <div id="userStatus" style="font-size:.75rem;margin-top:.35rem;color:var(--muted)"></div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <div class="input-icon-wrap">
+          <input id="password" class="form-control" type="password" placeholder="Create a password"
+            autocomplete="new-password" oninput="checkStrength(this.value)" />
+          <button class="eye-toggle" onclick="toggleEye('password','eye1')" id="eye1">👁</button>
+        </div>
+        <div class="strength-bar mt-2">
+          <div class="strength-fill" id="strengthFill"></div>
+        </div>
+        <div class="strength-label" id="strengthLabel">Enter a password</div>
+
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Confirm Password</label>
+        <div class="input-icon-wrap">
+          <input id="confirm" class="form-control" type="password" placeholder="Repeat your password"
+            autocomplete="new-password" oninput="checkConfirm(this.value)" />
+          <button class="eye-toggle" onclick="toggleEye('confirm','eye2')" id="eye2">👁</button>
+        </div>
+        <div id="confirmStatus" style="font-size:.75rem;margin-top:.35rem;"></div>
+      </div>
+
+      <button class="btn-primary" onclick="doRegister()">Create Account →</button>
+
+      <div class="divider">or</div>
+
+      <p style="text-align:center;font-size:.84rem;color:var(--muted)">
+        Already have an account?
+        <a class="toggle-link" href="login.html">Sign in</a>
+      </p>
+    </div>
+  </div>
+
+  <script src="shared.js"></script>
+  <script>
+    if (getSession()) window.location.href = 'dashboard.html';
+
+    function toggleEye(id, btnId) {
+      const p = document.getElementById(id);
+      p.type = p.type === 'password' ? 'text' : 'password';
+    }
+
+    function showErr(msg) { const el = document.getElementById('alertErr'); el.textContent = msg; el.style.display = 'block'; document.getElementById('alertOk').style.display = 'none'; }
+    function showOk(msg) { const el = document.getElementById('alertOk'); el.textContent = msg; el.style.display = 'block'; document.getElementById('alertErr').style.display = 'none'; }
+
+    function validateUsername(val) {
+      const el = document.getElementById('userStatus');
+      if (!val) { el.textContent = ''; return; }
+      if (/\s/.test(val)) { el.style.color = 'var(--danger)'; el.textContent = 'No spaces allowed'; return; }
+      if (val.length < 3) { el.style.color = 'var(--muted)'; el.textContent = 'At least 3 characters'; return; }
+      const users = getUsers();
+      if (users[val]) { el.style.color = 'var(--danger)'; el.textContent = 'Username taken'; }
+      else { el.style.color = 'var(--success)'; el.textContent = '✓ Available'; }
+    }
+
+    function checkStrength(val) {
+      const len = val.length >= 6;
+      const num = /\d/.test(val);
+      const upper = /[A-Z]/.test(val);
+      document.getElementById('req-len').className = len ? 'met' : '';
+      document.getElementById('req-num').className = num ? 'met' : '';
+      document.getElementById('req-upper').className = upper ? 'met' : '';
+      const score = [len, num, upper].filter(Boolean).length;
+      const colors = ['', 'var(--danger)', 'var(--accent1)', 'var(--success)'];
+      const labels = ['', 'Weak', 'Fair', 'Strong'];
+      const fill = document.getElementById('strengthFill');
+      fill.style.width = `${score * 33.3}%`;
+      fill.style.background = colors[score] || 'var(--border)';
+      document.getElementById('strengthLabel').textContent = labels[score] || 'Enter a password';
+      document.getElementById('strengthLabel').style.color = colors[score] || 'var(--muted)';
+    }
+
+    function checkConfirm(val) {
+      const p = document.getElementById('password').value;
+      const el = document.getElementById('confirmStatus');
+      if (!val) { el.textContent = ''; return; }
+      if (val === p) { el.style.color = 'var(--success)'; el.textContent = '✓ Passwords match'; }
+      else { el.style.color = 'var(--danger)'; el.textContent = 'Passwords do not match'; }
+    }
+
+    function doRegister() {
+      const name = document.getElementById('fullname').value.trim();
+      const user = document.getElementById('username').value.trim();
+      const pass = document.getElementById('password').value;
+      const conf = document.getElementById('confirm').value;
+
+      if (!name) { showErr('Please enter your full name.'); return; }
+      if (user.length < 3) { showErr('Username must be at least 3 characters.'); return; }
+      if (/\s/.test(user)) { showErr('Username cannot contain spaces.'); return; }
+      if (pass.length < 6) { showErr('Password must be at least 6 characters.'); return; }
+      if (pass !== conf) { showErr('Passwords do not match.'); return; }
+
+      const users = getUsers();
+      if (users[user]) { showErr('That username is already taken. Please choose another.'); return; }
+
+      users[user] = { name, password: btoa(pass), createdAt: new Date().toISOString() };
+      saveUsers(users);
+      showOk('Account created! Redirecting to login…');
+      setTimeout(() => window.location.href = 'login.html', 1500);
+    }
+
+    document.getElementById('confirm').addEventListener('keydown', e => { if (e.key === 'Enter') doRegister(); });
+  </script>
+</body>
+
+</html>

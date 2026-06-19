@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Test</title>
+  <link rel="stylesheet" href="shared.css" />
+  <style>
+    .test-topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 1.4rem;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .test-meta {}
+
+    .test-meta .lang-badge {
+      font-size: .68rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .test-meta h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.4rem;
+      font-weight: 700;
+    }
+
+    .q-counter {
+      font-size: .82rem;
+      color: var(--muted);
+      white-space: nowrap;
+      padding-top: .3rem;
+    }
+
+    .question-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.8rem 2rem;
+      margin-bottom: 1.4rem;
+    }
+
+    .q-prompt {
+      font-size: .73rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      margin-bottom: .55rem;
+    }
+
+    .q-text {
+      font-size: 1.7rem;
+      font-weight: 700;
+      font-family: 'Playfair Display', serif;
+      line-height: 1.2;
+    }
+
+    .q-sub {
+      font-size: .85rem;
+      color: var(--muted);
+      margin-top: .45rem;
+    }
+
+    .timer-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: .35rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 30px;
+      padding: .28rem .8rem;
+      font-size: .8rem;
+      color: var(--muted);
+    }
+
+    .timer-pill.warning {
+      border-color: var(--danger);
+      color: var(--danger);
+    }
+  </style>
+</head>
+
+<body>
+
+  <nav class="topnav">
+    <a class="nav-brand" href="dashboard.html">SpeakEasy</a>
+    <div class="nav-right">
+      <span class="user-chip">👤 <span id="navName"></span></span>
+      <button class="btn-nav-logout" onclick="confirmQuit()">Quit Test</button>
+    </div>
+  </nav>
+
+  <div class="page-body-narrow">
+
+    <div class="test-topbar">
+      <div class="test-meta">
+        <div class="lang-badge" id="langBadge"></div>
+        <h2 id="testTitle">MCQ Test</h2>
+      </div>
+      <div style="display:flex;align-items:center;gap:.8rem;">
+        <span class="timer-pill" id="timerPill">⏱ --</span>
+        <span class="q-counter" id="qCounter">Q 1 / 10</span>
+      </div>
+    </div>
+
+    <div class="prog-bar">
+      <div class="prog-fill" id="progFill" style="width:0%"></div>
+    </div>
+
+    <div class="question-card">
+      <div class="q-prompt" id="qPrompt"></div>
+      <div class="q-text" id="qText"></div>
+      <div class="q-sub" id="qSub"></div>
+    </div>
+
+    <div class="options-grid" id="optionsGrid"></div>
+    <div class="feedback-box" id="feedbackBox"></div>
+    <button class="btn-next-q" id="nextBtn" onclick="nextQuestion()">Next →</button>
+
+  </div>
+
+  <script src="shared.js"></script>
+  <script>
+    const session = requireAuth('login.html');
+    document.getElementById('navName').textContent = session ? session.name : '';
+
+    const choice = getLessonChoice();
+    if (!choice) { window.location.href = 'dashboard.html'; }
+
+    const { langKey, diff } = choice;
+    const lang = LANGS[langKey];
+    const total = DIFF_CONFIG[diff];
+
+    // Build shuffled question set
+    const pool = [...lang.words].sort(() => Math.random() - .5).slice(0, total);
+
+    let current = 0;
+    let score = 0;
+    let answers = [];
+    let answered = false;
+    let timerInterval = null;
+    let secondsLeft = diff === 'easy' ? 20 : diff === 'medium' ? 15 : 12;
+    let currentTimerSecs = secondsLeft;
+
+    document.getElementById('langBadge').textContent = `${lang.label} – ${diff.toUpperCase()}`;
+    document.getElementById('testTitle').textContent = 'MCQ Test';
+    document.title = `BhashaBridge – ${lang.label} Test`;
+
+    function renderQuestion() {
+      const q = pool[current];
+      const tot = pool.length;
+
+      document.getElementById('qCounter').textContent = `Q ${current + 1} / ${tot}`;
+      document.getElementById('progFill').style.width = `${(current / tot) * 100}%`;
+
+      // Direction: hard=every 3rd is English→Native; medium=every 4th
+      let showNative = true;
+      if (diff === 'hard' && current % 3 === 2) showNative = false;
+      if (diff === 'medium' && current % 4 === 3) showNative = false;
+
+      const qEl = document.getElementById('qText');
+      if (showNative) {
+        document.getElementById('qPrompt').textContent = `What does this ${lang.label} word mean in English?`;
+        qEl.style.fontFamily = lang.nativeFont;
+        qEl.style.color = lang.color;
+        qEl.textContent = q.n;
+        document.getElementById('qSub').textContent = `Pronunciation: ${q.p}`;
+      } else {
+        document.getElementById('qPrompt').textContent = `Translate this English word into ${lang.label}:`;
+        qEl.style.fontFamily = 'Inter, sans-serif';
+        qEl.style.color = 'var(--accent3)';
+        qEl.textContent = q.e;
+        document.getElementById('qSub').textContent = '';
+      }
+
+      // Options
+      const others = lang.words.filter(w => w.n !== q.n).sort(() => Math.random() - .5).slice(0, 3);
+      const opts = [...others, q].sort(() => Math.random() - .5);
+      const LETTERS = ['A', 'B', 'C', 'D'];
+
+      const grid = document.getElementById('optionsGrid');
+      grid.innerHTML = '';
+      opts.forEach((o, i) => {
+        const btn = document.createElement('button');
+        btn.className = 'option-btn';
+        const isCorrect = o.n === q.n;
+        const display = showNative ? o.e : o.n;
+        btn.innerHTML = `<span class="opt-letter">${LETTERS[i]}</span><span>${display}</span>`;
+        if (!showNative) btn.querySelector('span:last-child').style.fontFamily = lang.nativeFont;
+        btn.addEventListener('click', () => select(btn, isCorrect, q, showNative));
+        grid.appendChild(btn);
+      });
+
+      document.getElementById('feedbackBox').style.display = 'none';
+      document.getElementById('nextBtn').style.display = 'none';
+      answered = false;
+
+      // Timer
+      startTimer();
+    }
+
+    function startTimer() {
+      clearInterval(timerInterval);
+      currentTimerSecs = diff === 'easy' ? 20 : diff === 'medium' ? 15 : 12;
+      updateTimerUI(currentTimerSecs);
+      timerInterval = setInterval(() => {
+        currentTimerSecs--;
+        updateTimerUI(currentTimerSecs);
+        if (currentTimerSecs <= 0) {
+          clearInterval(timerInterval);
+          if (!answered) autoTimeout();
+        }
+      }, 1000);
+    }
+
+    function updateTimerUI(s) {
+      const el = document.getElementById('timerPill');
+      el.textContent = `⏱ ${s}s`;
+      el.className = s <= 5 ? 'timer-pill warning' : 'timer-pill';
+    }
+
+    function autoTimeout() {
+      // Mark as wrong
+      answered = true;
+      document.querySelectorAll('.option-btn').forEach(b => {
+        b.disabled = true;
+        const txt = b.querySelector('span:last-child').textContent;
+        const q = pool[current];
+        if (txt === q.e || txt === q.n) b.classList.add('correct');
+      });
+      const fb = document.getElementById('feedbackBox');
+      fb.textContent = `⏰ Time's up! The answer was: ${pool[current].e} (${pool[current].p})`;
+      fb.style.color = 'var(--danger)'; fb.style.borderColor = 'var(--danger)';
+      fb.style.display = 'block';
+      answers.push({ q: pool[current], correct: false, timeout: true });
+      document.getElementById('nextBtn').style.display = 'block';
+    }
+
+    function select(btn, isCorrect, q, showNative) {
+      if (answered) return;
+      answered = true;
+      clearInterval(timerInterval);
+
+      document.querySelectorAll('.option-btn').forEach(b => b.disabled = true);
+
+      if (isCorrect) {
+        btn.classList.add('correct');
+        score++;
+        showFeedback('✅ Correct!', 'var(--success)');
+      } else {
+        btn.classList.add('incorrect');
+        document.querySelectorAll('.option-btn').forEach(b => {
+          const txt = b.querySelector('span:last-child').textContent;
+          if ((showNative && txt === q.e) || (!showNative && txt === q.n)) b.classList.add('correct');
+        });
+        showFeedback(`❌ Wrong — The answer is: ${q.e} (${q.p})`, 'var(--danger)');
+      }
+      answers.push({ q, correct: isCorrect });
+      document.getElementById('nextBtn').style.display = 'block';
+    }
+
+    function showFeedback(msg, color) {
+      const fb = document.getElementById('feedbackBox');
+      fb.textContent = msg; fb.style.color = color; fb.style.borderColor = color;
+      fb.style.display = 'block';
+    }
+
+    function nextQuestion() {
+      current++;
+      if (current >= pool.length) finishTest();
+      else renderQuestion();
+    }
+
+    function finishTest() {
+      clearInterval(timerInterval);
+      const pct = Math.round((score / pool.length) * 100);
+      // Save result
+      const results = JSON.parse(localStorage.getItem('bb_results') || '[]');
+      results.push({
+        username: session.username, langKey, diff, score, total: pool.length,
+        pct, answers, date: new Date().toISOString()
+      });
+      localStorage.setItem('bb_results', JSON.stringify(results));
+      // Pass summary to result page
+      localStorage.setItem('bb_last_result', JSON.stringify({ langKey, diff, score, total: pool.length, pct, answers }));
+      window.location.href = 'result.html';
+    }
+
+    function confirmQuit() {
+      if (confirm('Quit the test? Your progress will be lost.')) window.location.href = `lesson.html?lang=${langKey}`;
+    }
+
+    // Start!
+    renderQuestion();
+  </script>
+</body>
+
+</html>

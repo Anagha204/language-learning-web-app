@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Results</title>
+  <link rel="stylesheet" href="shared.css" />
+  <style>
+    .result-wrap {
+      max-width: 580px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem 5rem;
+    }
+
+    .result-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 2.4rem 2.2rem;
+      text-align: center;
+    }
+
+    .result-card h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.85rem;
+      margin-bottom: .4rem;
+    }
+
+    .result-card .subtitle {
+      color: var(--muted);
+      font-size: .9rem;
+    }
+
+    .grade-badge {
+      display: inline-block;
+      font-size: .88rem;
+      font-weight: 700;
+      padding: .35rem 1.1rem;
+      border-radius: 30px;
+      margin-top: .9rem;
+    }
+
+    .stats-trio {
+      display: flex;
+      gap: .8rem;
+      margin: 1.6rem 0 0;
+    }
+
+    .trio-item {
+      flex: 1;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1rem;
+      text-align: center;
+    }
+
+    .trio-num {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.6rem;
+      font-weight: 900;
+    }
+
+    .trio-lbl {
+      font-size: .7rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      margin-top: .15rem;
+    }
+
+    .review-section {
+      text-align: left;
+      margin-top: 1.8rem;
+    }
+
+    .action-row {
+      display: flex;
+      gap: .7rem;
+      justify-content: center;
+      margin-top: 1.8rem;
+      flex-wrap: wrap;
+    }
+
+    .btn-retry {
+      background: var(--accent2);
+      border: none;
+      color: #fff;
+      border-radius: 10px;
+      font-weight: 700;
+      padding: .7rem 1.8rem;
+      font-size: .9rem;
+      cursor: pointer;
+      transition: opacity var(--tr);
+      font-family: 'Inter', sans-serif;
+    }
+
+    .btn-retry:hover {
+      opacity: .82;
+    }
+
+    .btn-home {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      font-weight: 600;
+      padding: .7rem 1.8rem;
+      font-size: .9rem;
+      cursor: pointer;
+      transition: all var(--tr);
+      font-family: 'Inter', sans-serif;
+    }
+
+    .btn-home:hover {
+      border-color: var(--accent3);
+      color: var(--accent3);
+    }
+
+    .btn-other-lang {
+      background: transparent;
+      border: 1.5px solid var(--border);
+      color: var(--muted);
+      border-radius: 10px;
+      font-weight: 600;
+      padding: .7rem 1.5rem;
+      font-size: .9rem;
+      cursor: pointer;
+      transition: all var(--tr);
+      font-family: 'Inter', sans-serif;
+    }
+
+    .btn-other-lang:hover {
+      border-color: var(--accent1);
+      color: var(--accent1);
+    }
+
+    .history-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.4rem 1.6rem;
+      margin-top: 1.5rem;
+    }
+
+    .history-card h4 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.05rem;
+      margin-bottom: 1rem;
+    }
+
+    .hist-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: .82rem;
+      padding: .5rem 0;
+      border-top: 1px solid var(--border);
+    }
+
+    .hist-row:first-of-type {
+      border-top: none;
+    }
+
+    .hist-pct {
+      font-weight: 700;
+    }
+  </style>
+</head>
+
+<body>
+
+  <nav class="topnav">
+    <a class="nav-brand" href="dashboard.html">SpeakEasy</a>
+    <div class="nav-right">
+      <span class="user-chip">👤 <span id="navName"></span></span>
+      <button class="btn-nav-logout" onclick="logout()">Logout</button>
+    </div>
+  </nav>
+
+  <div class="result-wrap">
+
+    <div class="result-card" id="resultCard">
+      <div class="score-ring" id="scoreRing">
+        <div class="score-num" id="scoreNum">0%</div>
+      </div>
+      <h2 id="resultTitle"></h2>
+      <p class="subtitle" id="resultSub"></p>
+      <div class="grade-badge" id="gradeBadge"></div>
+
+      <div class="stats-trio">
+        <div class="trio-item">
+          <div class="trio-num" id="trioCorrect" style="color:var(--success)">-</div>
+          <div class="trio-lbl">Correct</div>
+        </div>
+        <div class="trio-item">
+          <div class="trio-num" id="trioWrong" style="color:var(--danger)">-</div>
+          <div class="trio-lbl">Wrong</div>
+        </div>
+        <div class="trio-item">
+          <div class="trio-num" id="trioDiff" style="color:var(--accent2)">-</div>
+          <div class="trio-lbl">Difficulty</div>
+        </div>
+      </div>
+
+      <!-- Mistakes review -->
+      <div class="review-section" id="reviewSection"></div>
+
+      <div class="action-row">
+        <button class="btn-retry" id="retryBtn" onclick="retryTest()">Retry Test</button>
+        <button class="btn-other-lang" id="otherLangBtn" onclick="goLesson()">← Back to Lesson</button>
+        <button class="btn-home" onclick="window.location.href='dashboard.html'">🏠 Dashboard</button>
+      </div>
+    </div>
+
+    <!-- History -->
+    <div class="history-card" id="historyCard" style="display:none">
+      <h4>Your Recent Tests</h4>
+      <div id="historyList"></div>
+    </div>
+
+  </div>
+
+  <script src="shared.js"></script>
+  <script>
+    const session = requireAuth('login.html');
+    document.getElementById('navName').textContent = session ? session.name : '';
+
+    const result = JSON.parse(localStorage.getItem('bb_last_result') || 'null');
+    if (!result) { window.location.href = 'dashboard.html'; }
+
+    const { langKey, diff, score, total, pct, answers } = result;
+    const lang = LANGS[langKey];
+    const grade = GRADES.find(g => pct >= g.min);
+
+    // Ring
+    const ring = document.getElementById('scoreRing');
+    ring.style.setProperty('--pct', pct + '%');
+    ring.style.background = `conic-gradient(${grade.color} ${pct}%, var(--border) 0)`;
+    document.getElementById('scoreNum').textContent = pct + '%';
+
+    document.getElementById('resultTitle').textContent = grade.label;
+    document.getElementById('resultSub').textContent = `You got ${score} out of ${total} correct in ${lang.label} (${diff} mode).`;
+
+    const badge = document.getElementById('gradeBadge');
+    badge.textContent = diff.toUpperCase() + ' MODE';
+    badge.style.background = grade.bg;
+    badge.style.color = grade.color;
+
+    document.getElementById('trioCorrect').textContent = score;
+    document.getElementById('trioWrong').textContent = total - score;
+    document.getElementById('trioDiff').textContent = diff.charAt(0).toUpperCase() + diff.slice(1);
+
+    // Mistakes
+    const wrong = answers.filter(a => !a.correct);
+    const rev = document.getElementById('reviewSection');
+    if (wrong.length === 0) {
+      rev.innerHTML = `<div style="text-align:center;color:var(--success);font-size:.88rem;margin-top:1.2rem;">🎉 Perfect — no mistakes!</div>`;
+    } else {
+      rev.innerHTML = `<div class="section-label mb-2" style="margin-top:1.5rem">Mistakes to Review (${wrong.length})</div>`;
+      wrong.slice(0, 12).forEach(a => {
+        const d = document.createElement('div');
+        d.className = 'review-item';
+        d.innerHTML = `
+        <div class="ri-dot" style="background:var(--danger)"></div>
+        <div>
+          <span style="font-family:${lang.nativeFont}">${a.q.n}</span>
+          <span style="color:var(--muted);margin:0 .4rem">→</span>
+          <b style="color:var(--accent3)">${a.q.e}</b>
+          <span style="color:var(--muted);font-size:.76rem;margin-left:.4rem">(${a.q.p})</span>
+          ${a.timeout ? '<span style="font-size:.72rem;color:var(--danger);margin-left:.4rem">⏰ timeout</span>' : ''}
+        </div>`;
+        rev.appendChild(d);
+      });
+      if (wrong.length > 12) {
+        const more = document.createElement('div');
+        more.style.cssText = 'font-size:.76rem;color:var(--muted);text-align:center;margin-top:.5rem';
+        more.textContent = `…and ${wrong.length - 12} more`;
+        rev.appendChild(more);
+      }
+    }
+
+    // Recent history
+    const allResults = JSON.parse(localStorage.getItem('bb_results') || '[]')
+      .filter(r => r.username === session.username)
+      .slice(-8).reverse();
+
+    if (allResults.length > 1) {
+      document.getElementById('historyCard').style.display = 'block';
+      const hl = document.getElementById('historyList');
+      allResults.forEach(r => {
+        const d = new Date(r.date);
+        const row = document.createElement('div');
+        row.className = 'hist-row';
+        const g = GRADES.find(gr => r.pct >= gr.min);
+        row.innerHTML = `
+        <span>${LANGS[r.langKey].label} – <span style="color:var(--muted);font-size:.76rem">${r.diff}</span></span>
+        <span style="color:var(--muted);font-size:.76rem">${d.toLocaleDateString()}</span>
+        <span class="hist-pct" style="color:${g.color}">${r.pct}%</span>`;
+        hl.appendChild(row);
+      });
+    }
+
+    function retryTest() {
+      const choice = getLessonChoice();
+      window.location.href = 'test.html';
+    }
+    function goLesson() {
+      window.location.href = `lesson.html?lang=${langKey}`;
+    }
+  </script>
+</body>
+
+</html>

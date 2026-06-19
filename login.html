@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign In</title>
+  <link rel="stylesheet" href="shared.css" />
+  <style>
+    .toggle-link {
+      color: var(--accent2);
+      cursor: pointer;
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .toggle-link:hover {
+      text-decoration: underline;
+    }
+
+    .input-icon-wrap {
+      position: relative;
+    }
+
+    .input-icon-wrap .form-control {
+      padding-right: 2.8rem !important;
+    }
+
+    .eye-toggle {
+      position: absolute;
+      right: .9rem;
+      top: 50%;
+      transform: translateY(-50%);
+      cursor: pointer;
+      color: var(--muted);
+      font-size: 1rem;
+      background: none;
+      border: none;
+      padding: 0;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="auth-wrap">
+    <div class="auth-bg"></div>
+
+    <!-- Floating scripts -->
+    <span class="script-float" style="font-size:6rem;top:8%;left:5%;font-family:'Noto Sans Kannada'">ಕ</span>
+    <span class="script-float"
+      style="font-size:5rem;top:72%;left:3%;font-family:'Noto Sans Devanagari';animation-delay:-2s">ह</span>
+    <span class="script-float"
+      style="font-size:6.5rem;top:12%;right:5%;font-family:'Noto Sans Telugu';animation-delay:-4s">త</span>
+    <span class="script-float"
+      style="font-size:5.5rem;top:78%;right:7%;font-family:'Noto Sans Tamil';animation-delay:-1s">த</span>
+    <span class="script-float"
+      style="font-size:5rem;top:44%;right:2%;font-family:'Noto Sans Malayalam';animation-delay:-3s">മ</span>
+
+    <div class="auth-card">
+      <div class="mb-4">
+        <div class="brand-mark">SpeakEasy</div>
+
+      </div>
+
+      <div id="alertErr" class="alert-error"></div>
+      <div id="alertOk" class="alert-success"></div>
+
+      <div class="form-group">
+        <label class="form-label">Username</label>
+        <input id="username" class="form-control" placeholder="Enter your username" autocomplete="username" />
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <div class="input-icon-wrap">
+          <input id="password" class="form-control" type="password" placeholder="Enter your password"
+            autocomplete="current-password" />
+          <button class="eye-toggle" onclick="toggleEye()" id="eyeBtn" title="Show/hide">👁</button>
+        </div>
+      </div>
+
+      <button class="btn-primary" onclick="doLogin()">Sign In →</button>
+
+      <div class="divider">or</div>
+
+      <p style="text-align:center;font-size:.84rem;color:var(--muted)">
+        Don't have an account?
+        <a class="toggle-link" href="register.html">Create one free</a>
+      </p>
+    </div>
+  </div>
+
+  <script src="shared.js"></script>
+  <script>
+    // If already logged in, redirect
+    if (getSession()) window.location.href = 'dashboard.html';
+
+    function toggleEye() {
+      const p = document.getElementById('password');
+      p.type = p.type === 'password' ? 'text' : 'password';
+    }
+
+    function showErr(msg) { const el = document.getElementById('alertErr'); el.textContent = msg; el.style.display = 'block'; document.getElementById('alertOk').style.display = 'none'; }
+    function showOk(msg) { const el = document.getElementById('alertOk'); el.textContent = msg; el.style.display = 'block'; document.getElementById('alertErr').style.display = 'none'; }
+
+    function doLogin() {
+      const u = document.getElementById('username').value.trim();
+      const p = document.getElementById('password').value;
+      if (!u || !p) { showErr('Please fill in all fields.'); return; }
+
+      const users = getUsers();
+      if (!users[u]) { showErr('No account found with that username.'); return; }
+      if (users[u].password !== btoa(p)) { showErr('Incorrect password.'); return; }
+
+      setSession({ username: u, name: users[u].name });
+      window.location.href = 'dashboard.html';
+    }
+
+    document.getElementById('password').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+    document.getElementById('username').addEventListener('keydown', e => { if (e.key === 'Enter') document.getElementById('password').focus(); });
+  </script>
+</body>
+
+</html>

@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard</title>
+  <link rel="stylesheet" href="shared.css" />
+  <style>
+    .hero-banner {
+      background: linear-gradient(135deg, var(--card), #1a1c30);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 2rem 2.2rem;
+      margin-bottom: 2.2rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-banner::after {
+      content: '🙏';
+      position: absolute;
+      right: 2rem;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 3.5rem;
+      opacity: .15;
+    }
+
+    .hero-banner h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.9rem;
+      font-weight: 700;
+    }
+
+    .hero-banner p {
+      color: var(--muted);
+      font-size: .9rem;
+      margin-top: .45rem;
+    }
+
+    .lang-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.6rem;
+      cursor: pointer;
+      height: 100%;
+      transition: transform var(--tr), border-color var(--tr), box-shadow var(--tr);
+      text-decoration: none;
+      display: block;
+    }
+
+    .lang-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, .35);
+    }
+
+    .script-big {
+      font-size: 2.8rem;
+      line-height: 1;
+      margin-bottom: .65rem;
+    }
+
+    .lang-card h5 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.15rem;
+      color: var(--text);
+      margin-bottom: .22rem;
+    }
+
+    .lang-card .wc {
+      font-size: .78rem;
+      color: var(--muted);
+    }
+
+    .lang-pill {
+      display: inline-block;
+      font-size: .7rem;
+      font-weight: 700;
+      border-radius: 20px;
+      padding: .2rem .7rem;
+      margin-top: .75rem;
+    }
+
+    .stats-row {
+      display: flex;
+      gap: .8rem;
+      flex-wrap: wrap;
+      margin-bottom: 2rem;
+    }
+
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.1rem 1.4rem;
+      flex: 1;
+      min-width: 130px;
+    }
+
+    .stat-num {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.8rem;
+      font-weight: 900;
+    }
+
+    .stat-lbl {
+      font-size: .72rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      margin-top: .15rem;
+    }
+  </style>
+</head>
+
+<body>
+
+  <nav class="topnav">
+    <a class="nav-brand" href="dashboard.html">SpeakEasy</a>
+    <div class="nav-right">
+      <span class="user-chip">👤 <span id="navName"></span></span>
+      <button class="btn-nav-logout" onclick="logout()">Logout</button>
+    </div>
+  </nav>
+
+  <div class="page-body">
+    <div class="hero-banner">
+      <h1>Welcome back, <span id="heroName"></span></h1>
+      <p>Choose a language below to study vocabulary or take a test.</p>
+    </div>
+
+    <div class="stats-row" id="statsRow"></div>
+
+    <div class="section-label">Choose Your Language</div>
+    <div class="row g-3" id="langGrid"></div>
+  </div>
+
+  <script src="shared.js"></script>
+  <script>
+    const session = requireAuth('login.html');
+    if (session) {
+      document.getElementById('navName').textContent = session.name;
+      document.getElementById('heroName').textContent = session.name.split(' ')[0];
+    }
+
+    // Stats from localStorage
+    const allResults = JSON.parse(localStorage.getItem('bb_results') || '[]')
+      .filter(r => r.username === session.username);
+
+    const statsRow = document.getElementById('statsRow');
+    const totalTests = allResults.length;
+    const avgScore = totalTests ? Math.round(allResults.reduce((a, r) => a + r.pct, 0) / totalTests) : 0;
+    const bestScore = totalTests ? Math.max(...allResults.map(r => r.pct)) : 0;
+
+    const statsData = [
+      { num: totalTests, lbl: 'Tests Taken', color: 'var(--accent2)' },
+      { num: avgScore + '%', lbl: 'Avg Score', color: 'var(--accent3)' },
+      { num: bestScore + '%', lbl: 'Best Score', color: 'var(--accent1)' },
+      { num: '5', lbl: 'Languages', color: '#9B87F5' },
+    ];
+    statsData.forEach(s => {
+      const d = document.createElement('div');
+      d.className = 'stat-card';
+      d.innerHTML = `<div class="stat-num" style="color:${s.color}">${s.num}</div><div class="stat-lbl">${s.lbl}</div>`;
+      statsRow.appendChild(d);
+    });
+
+    // Language cards
+    const grid = document.getElementById('langGrid');
+    Object.entries(LANGS).forEach(([key, lang]) => {
+      const col = document.createElement('div');
+      col.className = 'col-6 col-md-4 col-lg-3';
+      col.innerHTML = `
+      <a class="lang-card" href="lesson.html?lang=${key}" style="border-color:${lang.color}22">
+        <div class="script-big" style="font-family:${lang.nativeFont};color:${lang.color}">${lang.script}</div>
+        <h5>${lang.label}</h5>
+        <div class="wc">50 vocabulary words</div>
+        <div class="lang-pill" style="background:${lang.pillBg};color:${lang.color}">Study & Test →</div>
+      </a>`;
+      grid.appendChild(col);
+    });
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>

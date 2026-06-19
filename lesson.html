@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lesson</title>
+  <link rel="stylesheet" href="shared.css" />
+  <style>
+    .lesson-hero {
+      display: flex;
+      align-items: center;
+      gap: 1.4rem;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.6rem 1.8rem;
+      margin-bottom: 2rem;
+    }
+
+    .lesson-script-mark {
+      font-size: 3.5rem;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    .lesson-hero h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.7rem;
+      font-weight: 700;
+    }
+
+    .lesson-hero p {
+      color: var(--muted);
+      font-size: .88rem;
+      margin-top: .3rem;
+    }
+
+    .test-setup-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.6rem 1.8rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .test-setup-card h4 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.15rem;
+      margin-bottom: 1rem;
+    }
+
+    .diff-card {
+      border: 1.5px solid var(--border);
+      border-radius: 11px;
+      padding: 1rem 1.2rem;
+      cursor: pointer;
+      transition: all var(--tr);
+      background: transparent;
+      text-align: left;
+      width: 100%;
+      font-family: 'Inter', sans-serif;
+      margin-bottom: .6rem;
+    }
+
+    .diff-card:hover {
+      border-color: var(--accent2);
+      background: rgba(108, 99, 255, .07);
+    }
+
+    .diff-card.active {
+      border-color: var(--accent2);
+      background: rgba(108, 99, 255, .16);
+    }
+
+    .diff-card .d-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .diff-card .d-name {
+      font-weight: 700;
+      color: var(--text);
+      font-size: .92rem;
+    }
+
+    .diff-card .d-qs {
+      font-size: .72rem;
+      font-weight: 700;
+      padding: .18rem .65rem;
+      border-radius: 20px;
+      background: var(--border);
+      color: var(--muted);
+    }
+
+    .diff-card.active .d-qs {
+      background: var(--accent2);
+      color: #fff;
+    }
+
+    .diff-card .d-desc {
+      font-size: .78rem;
+      color: var(--muted);
+      margin-top: .3rem;
+    }
+
+    .search-bar {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: .6rem 1rem;
+      font-size: .88rem;
+      width: 100%;
+      margin-bottom: 1rem;
+      font-family: 'Inter', sans-serif;
+      outline: none;
+      transition: border-color var(--tr);
+    }
+
+    .search-bar:focus {
+      border-color: var(--accent2);
+      box-shadow: 0 0 0 3px rgba(108, 99, 255, .18);
+    }
+
+    .search-bar::placeholder {
+      color: var(--muted);
+    }
+  </style>
+</head>
+
+<body>
+
+  <nav class="topnav">
+    <a class="nav-brand" href="dashboard.html">SpeakEasy</a>
+    <div class="nav-right">
+      <span class="user-chip">👤 <span id="navName"></span></span>
+      <button class="btn-nav-logout" onclick="logout()">Logout</button>
+    </div>
+  </nav>
+
+  <div class="page-body">
+    <button class="btn-back" onclick="history.back()">← Back to Dashboard</button>
+
+    <!-- Hero -->
+    <div class="lesson-hero" id="lessonHero">
+      <div class="lesson-script-mark" id="heroScript"></div>
+      <div>
+        <h1 id="heroTitle"></h1>
+        <p id="heroSub"></p>
+      </div>
+    </div>
+
+    <div class="row g-4">
+      <!-- Left: Vocabulary Table -->
+      <div class="col-lg-8">
+        <div class="section-label">Vocabulary – 50 Words</div>
+        <input class="search-bar" id="searchBar" placeholder="🔍  Search words…" oninput="filterTable(this.value)" />
+        <div class="word-table-wrap">
+          <table class="word-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th id="nativeCol">Native</th>
+                <th>English</th>
+                <th>Pronunciation</th>
+              </tr>
+            </thead>
+            <tbody id="wordTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Right: Test Setup -->
+      <div class="col-lg-4">
+        <div class="test-setup-card">
+          <h4>Start MCQ Test</h4>
+          <div class="section-label mb-3">Select Difficulty</div>
+
+          <button class="diff-card active" data-diff="easy" onclick="selectDiff(this)">
+            <div class="d-top">
+              <span class="d-name">🟢 Easy</span>
+              <span class="d-qs">10 Questions</span>
+            </div>
+
+          </button>
+
+          <button class="diff-card" data-diff="medium" onclick="selectDiff(this)">
+            <div class="d-top">
+              <span class="d-name">🟡 Medium</span>
+              <span class="d-qs">20 Questions</span>
+            </div>
+
+          </button>
+
+          <button class="diff-card" data-diff="hard" onclick="selectDiff(this)">
+            <div class="d-top">
+              <span class="d-name">🔴 Hard</span>
+              <span class="d-qs">35 Questions</span>
+            </div>
+
+          </button>
+
+          <button class="btn-saffron mt-3" style="width:100%" onclick="goToTest()">
+            Begin Test →
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="shared.js"></script>
+  <script>
+    const session = requireAuth('login.html');
+    document.getElementById('navName').textContent = session ? session.name : '';
+
+    const params = new URLSearchParams(window.location.search);
+    const langKey = params.get('lang') || 'kannada';
+    const lang = LANGS[langKey];
+    if (!lang) window.location.href = 'dashboard.html';
+
+    let selectedDiff = 'easy';
+    let allWords = lang.words;
+
+    // Hero
+    document.getElementById('heroScript').textContent = lang.script;
+    document.getElementById('heroScript').style.fontFamily = lang.nativeFont;
+    document.getElementById('heroScript').style.color = lang.color;
+    document.getElementById('heroTitle').textContent = `${lang.label} Lessons`;
+    document.getElementById('heroSub').textContent = `Study 50 words and test your knowledge.`;
+    document.getElementById('nativeCol').textContent = `${lang.label}`;
+    document.getElementById('lessonHero').style.borderColor = lang.color + '44';
+    document.title = `BhashaBridge – ${lang.label}`;
+
+    function renderTable(words) {
+      const tbody = document.getElementById('wordTableBody');
+      tbody.innerHTML = '';
+      words.forEach((w, i) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+        <td class="word-idx">${allWords.indexOf(w) + 1}</td>
+        <td class="word-native" style="font-family:${lang.nativeFont}">${w.n}</td>
+        <td class="word-eng">${w.e}</td>
+        <td class="word-pron">${w.p}</td>`;
+        tbody.appendChild(tr);
+      });
+    }
+
+    renderTable(allWords);
+
+    function filterTable(val) {
+      const q = val.toLowerCase();
+      const filtered = allWords.filter(w =>
+        w.n.includes(val) || w.e.toLowerCase().includes(q) || w.p.toLowerCase().includes(q)
+      );
+      renderTable(filtered);
+    }
+
+    function selectDiff(el) {
+      document.querySelectorAll('.diff-card').forEach(d => d.classList.remove('active'));
+      el.classList.add('active');
+      selectedDiff = el.dataset.diff;
+    }
+
+    function goToTest() {
+      saveLessonChoice(langKey, selectedDiff);
+      window.location.href = 'test.html';
+    }
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Index</title>
+  <link rel="stylesheet" href="shared.css" />
+  <style>
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+    }
+
+    .loading {
+      text-align: center;
+    }
+
+    .brand-mark {
+      font-family: 'Playfair Display', serif;
+      font-size: 2.5rem;
+      font-weight: 900;
+      background: linear-gradient(135deg, #F4A553, #6C63FF);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .spin {
+      width: 28px;
+      height: 28px;
+      border: 3px solid rgba(108, 99, 255, .2);
+      border-top-color: #6C63FF;
+      border-radius: 50%;
+      animation: spin .7s linear infinite;
+      margin: 1.2rem auto 0;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg)
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="loading">
+    <div class="brand-mark">SpeakEasy</div>
+    <div class="spin"></div>
+  </div>
+  <script src="shared.js"></script>
+  <script>
+    // Seed a demo user so first-time visitors can try immediately
+    const users = getUsers();
+    if (!users['demo']) {
+      users['demo'] = { name: 'Demo User', password: btoa('demo123'), createdAt: new Date().toISOString() };
+      saveUsers(users);
+    }
+    setTimeout(() => {
+      if (getSession()) window.location.href = 'dashboard.html';
+      else window.location.href = 'login.html';
+    }, 600);
+  </script>
+</body>
+
+</html>
