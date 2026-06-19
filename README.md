@@ -2,17 +2,18 @@
 
 ## Overview
 
-A web-based vocabulary learning application designed to help users learn basic words from multiple Indian languages through interactive quizzes. The application provides a simple and engaging way to improve vocabulary and test language knowledge.
+A web-based language learning platform that helps users learn vocabulary from multiple Indian languages through interactive quizzes and personalized learning. The application includes user registration, login, vocabulary practice, and quiz-based assessment.
 
 ## Features
 
-* Learn vocabulary from Kannada, Telugu, Tamil, Malayalam, and Hindi.
-* Displays words using English transliteration for easy reading.
-* Randomly generates quiz questions from a vocabulary dataset.
-* Supports multiple difficulty levels (Beginner, Intermediate, Advanced).
-* Timer-based quiz system.
-* Automatic score calculation and result display.
-* Responsive and user-friendly interface.
+* User registration and login system
+* Vocabulary learning for Kannada, Telugu, Tamil, Malayalam, and Hindi
+* Words displayed in English transliteration for easy reading
+* Randomly generated quiz questions from vocabulary datasets
+* Multiple difficulty levels (Beginner, Intermediate, Advanced)
+* Timer-based quiz system
+* Automatic score calculation and result display
+* Responsive and user-friendly interface
 
 ## Technologies Used
 
@@ -23,20 +24,21 @@ A web-based vocabulary learning application designed to help users learn basic w
 
 ## How It Works
 
-1. Select a language and difficulty level.
-2. Study vocabulary words from the dataset.
-3. Attempt a quiz with randomly selected questions.
-4. Receive instant scoring and feedback.
+1. Users create an account and log in.
+2. Select a language and difficulty level.
+3. Learn vocabulary words from the dataset.
+4. Attempt a quiz with randomly selected questions.
+5. View scores and track learning progress.
 
 ## Future Enhancements
 
-* User authentication system
-* Leaderboard and score tracking
+* AI-generated quizzes
+* Global leaderboard
+* Progress analytics
 * Additional languages and vocabulary datasets
-* Progress tracking and achievements
 
 ## Installation
 
-1. Download or clone the repository.
+1. Clone or download the repository.
 2. Open `index.html` in a web browser.
-3. Start learning and testing your vocabulary skills.
+3. Register, log in, and start learning.
